@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>HovePage</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="dark light">
+<style>
+:root{
+ --bg:#0b1220; --bg2:#111827; --panel:#1e293b; --border:#334155;
+ --fg:#e2e8f0; --muted:#94a3b8; --accent:#22d3ee; --accent-fg:#042f2e;
+ --radius:14px; --gap:16px; --font:system-ui,-apple-system,"Segoe UI",sans-serif;
+ --clock-scale:1; --iconradius:15px; --pagewidth:1240px;
+ --tablet-hero:340px; --divider-w:1px; --divider-color:#475569;
+ --hover:#334155; --input:#0b1220; --shadow:0 18px 44px rgba(0,0,0,.28);
+ --panel-alpha:.68; --panel-blur:8px;
+}
+html[data-theme="light"]{
+ --bg:#f1f5f9; --bg2:#e2e8f0; --panel:#ffffff; --border:#cbd5e1;
+ --fg:#0f172a; --muted:#475569; --hover:#e2e8f0; --input:#f8fafc;
+ --shadow:0 14px 34px rgba(15,23,42,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);min-height:100vh;background-attachment:fixed;background-image:linear-gradient(180deg,var(--bg),var(--bg2))}
+header{display:flex;align-items:center;gap:12px;padding:18px 24px 10px;flex-wrap:wrap;max-width:1500px;margin:0 auto}
+.clockbox{display:flex;align-items:center;gap:12px;min-width:0}
+#clock{font-size:30px;font-weight:750;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#date{color:var(--muted);font-size:12px}
+#worldclocks{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+#worldclocks b{color:var(--fg);font-weight:600}
+#analog{display:none;width:58px;height:58px;flex:none}
+#analog .face{fill:none;stroke:var(--muted);stroke-width:2}
+#analog .hand{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+#analog .sec{stroke:var(--muted);stroke-width:1.5}
+.searchrow{flex:1;display:flex;gap:8px;min-width:240px;align-items:center}
+#q{flex:1;min-width:0;padding:11px 15px;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--fg);font-size:16px}
+#q:focus,#engine:focus,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#engine{background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:12px;padding:9px}
+button{cursor:pointer;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:7px 11px;font:inherit}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:650}
+main{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:var(--gap);padding:10px 24px 24px;max-width:1500px;margin:0 auto;align-items:start}
+body.compact main{gap:10px;padding:8px 16px 18px}
+@media(max-width:1050px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){main{grid-template-columns:1fr}header{padding:14px 16px 8px}main{padding:8px 16px 20px}}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:9px;min-width:0;box-shadow:var(--shadow)}
+.panel.glass{background:color-mix(in srgb,var(--panel) calc(var(--panel-alpha)*100%),transparent);backdrop-filter:blur(var(--panel-blur))}
+.panel.minimal{background:transparent;box-shadow:none}
+.panel.dragover{outline:2px dashed var(--accent)}
+.panel.collapsed > :not(.panelhead){display:none}
+.panel.collapsed{padding-bottom:12px}
+.panelhead .right{display:flex;gap:4px;align-items:center}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:6px}
+.grip{cursor:grab;color:var(--muted);user-select:none;line-height:1}
+.mini{font-size:11px;padding:2px 6px;border:0;background:none;color:var(--muted)}
+.mini:hover{color:var(--accent)}
+.scroll{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.item{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:9px;background:var(--input);border:1px solid transparent;color:var(--fg);text-decoration:none;min-width:0;font-size:13px}
+.item:hover{border-color:var(--accent)}
+.item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{color:var(--muted);flex:none}
+.item button{padding:1px 5px;font-size:11px;opacity:.65;flex:none}
+.item button:hover{opacity:1}
+.item.drag{opacity:.35}
+.empty{color:var(--muted);font-size:12px;padding:4px 2px}
+.big{font-size:30px;font-weight:750;color:var(--accent)}
+.sub{color:var(--muted);font-size:12px;line-height:1.45}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.row input,.row select,.row textarea{flex:1;min-width:0;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:7px;font:inherit}
+textarea{resize:vertical}
+#notes{min-height:100px;width:100%}
+#notespreview{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#notespreview h1,#notespreview h2,#notespreview h3{font-size:15px;margin:6px 0 3px}
+#notespreview code{background:var(--input);padding:1px 4px;border-radius:4px;font-family:ui-monospace,monospace}
+.todo{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--input)}
+.todo.done span{text-decoration:line-through;opacity:.5}
+.todo span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+#countdown{font-size:24px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+#pomodoro{font-size:28px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px;text-align:center}
+.cal .d{padding:4px 0;border-radius:6px;background:var(--input)}
+.cal .head{color:var(--muted);background:none}
+.cal .today{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.featurelink{display:block;color:var(--accent);text-decoration:none;font-size:13px;line-height:1.45}
+.featurelink:hover{text-decoration:underline}
+input[type=color]{height:34px;padding:1px;width:100%}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.settings-grid .wide{grid-column:1/-1}
+@media(max-width:520px){.settings-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px;font:inherit}
+.field input[type=range]{padding:0}
+details.section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+details.section summary{cursor:pointer;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.68);align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.open{display:flex}
+.modalcard{background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;width:100%;max-width:640px;max-height:88vh;overflow:auto;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.modalhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.modalhead h3{font-size:18px}
+.rowbtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#cm{display:none;position:fixed;top:82px;left:50%;transform:translateX(-50%);width:min(94vw,560px);background:var(--panel);color:var(--fg);border-radius:var(--radius);border:1px solid var(--border);z-index:60;padding:12px;box-shadow:0 28px 90px rgba(0,0,0,.55)}
+#cm.open{display:block}
+#cmpalette{width:100%;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:10px;font:inherit}
+#cmresults{margin-top:8px;max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.cmresult{padding:8px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.cmresult small{color:var(--muted)}
+.cmresult:hover,.cmresult.sel{background:var(--hover)}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--accent);color:var(--accent-fg);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:650;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;z-index:80;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+footer{padding:0 24px 22px;color:var(--muted);font-size:12px;max-width:1500px;margin:0 auto}
+.hidden{display:none!important}
+body.tablet{overflow:hidden}
+body.tablet footer{display:none}
+body.tablet .hero{position:fixed;left:0;top:0;bottom:0;width:var(--tablet-hero);max-width:none;min-height:100vh;justify-content:center;padding:70px 18px 76px;border-right:0;overflow-y:auto;z-index:10}
+.tabletdivider{display:none}
+body.tablet .tabletdivider{display:block;position:fixed;top:0;bottom:0;left:calc(var(--tablet-hero) - 5px);width:10px;cursor:col-resize;z-index:40;touch-action:none}
+body.tablet.lockdiv .tabletdivider{cursor:default}
+body.tablet.lockdiv .tabletdivider::after{opacity:.85}
+.tabletdivider::after{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:var(--divider-w);background:var(--divider-color)}
+body.tablet[data-divstyle="dashed"] .tabletdivider::after{background:repeating-linear-gradient(180deg,var(--divider-color) 0 8px,transparent 8px 14px)}
+body.tablet[data-divstyle="glow"] .tabletdivider::after{background:var(--accent);box-shadow:0 0 14px var(--accent),0 0 3px var(--accent)}
+body.tablet[data-divstyle="gradient"] .tabletdivider::after{background:linear-gradient(180deg,transparent,var(--divider-color) 18%,var(--divider-color) 82%,transparent)}
+body.tablet .hero #clock{font-size:calc(clamp(48px,5vw,78px) * var(--clock-scale,1))}
+body.tablet .herosearch{max-width:300px}
+body.tablet .speeddial{max-width:310px;gap:4px 10px}
+body.tablet .speedtile{width:58px}
+body.tablet .speedtile .ico{width:44px;height:44px}
+body.tablet .speedtile span{max-width:58px}
+body.tablet .focusline{max-width:300px}
+body.tablet .hubbar{position:fixed;left:calc(var(--tablet-hero) + 20px);right:0;top:52px;margin:0;justify-content:flex-start;padding:0 16px;z-index:6}
+body.tablet main#grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,calc((100vh - 134px) / 2));grid-auto-columns:calc((100vh - 134px) / 2);gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;margin-left:var(--tablet-hero);padding:92px 20px 26px;height:100vh;max-width:none;align-content:start;box-sizing:border-box}
+body.tablet main#grid .panel{width:100%;height:100%;max-height:none;overflow:auto;scroll-snap-align:start;border-radius:8px;border-top:3px solid var(--accent)}
+body.tablet main#grid .panel.hidden{display:none!important}
+body.tablet main#grid .panel.collapsed{height:auto;align-self:start;overflow:visible}
+body.tablet footer{margin-left:var(--tablet-hero);text-align:left;padding:0 20px 14px}
+body.tablet .weatherpill{position:fixed;top:14px;right:20px}
+@media(max-height:640px) and (min-width:721px){body.tablet main#grid{grid-template-rows:repeat(1,calc(100vh - 150px));grid-auto-columns:calc(100vh - 150px)}}
+@media(max-width:720px){body.tablet{overflow:auto}body.tablet footer{display:block}body.tablet .tabletdivider{display:none}body.tablet .hero{position:static;width:auto;min-height:0;border-right:0;padding:70px 14px 20px}body.tablet main#grid{display:grid;grid-auto-flow:row;grid-template-columns:1fr;grid-template-rows:none;grid-auto-columns:auto;margin-left:0;padding:12px 14px 20px;height:auto;overflow:visible}body.tablet main#grid .panel{height:auto}body.tablet .hubbar{position:static;padding:0 14px;margin-top:8px}body.tablet footer{margin-left:0;padding:0 14px 64px}}
+body.lowgfx *{backdrop-filter:none!important;transition:none!important;animation:none!important;text-shadow:none!important;box-shadow:none!important}
+body.lowgfx .herosearch,body.lowgfx .speedtile .ico,body.lowgfx .weatherpill,body.lowgfx .topactions button{background:var(--panel)!important;border-color:var(--border)!important}
+body.lowgfx main#grid .panel,body.lowgfx .panel.glass{background:var(--panel)!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.topbar{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;pointer-events:none}
+.brand{font-weight:600;letter-spacing:.14em;font-size:11px;text-transform:uppercase;color:var(--fg);opacity:.55;pointer-events:auto}
+.topactions{display:flex;gap:8px;pointer-events:auto}
+.topactions button{background:rgba(15,23,42,.32);border:1px solid rgba(255,255,255,.14);color:#f8fafc;backdrop-filter:blur(12px);border-radius:999px;padding:7px 12px;font-size:12px}
+html[data-theme="light"] .topactions button{background:rgba(255,255,255,.5);color:#0f172a;border-color:rgba(15,23,42,.12)}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:82vh;padding:96px 20px 46px;max-width:920px;margin:0 auto;position:relative}
+.hero #greeting{font-size:16px;color:var(--fg);opacity:.82;letter-spacing:.01em;text-transform:none;order:2;margin-top:2px}
+.hero #clock{order:0}
+.hero #date{order:1;color:var(--fg);opacity:.72;font-size:15px;letter-spacing:.01em}
+.heroclock{display:flex;align-items:center;justify-content:center;gap:14px}
+#clock{font-size:calc(clamp(64px,12vw,124px) * var(--clock-scale,1));font-weight:250;line-height:.95;letter-spacing:-.045em;font-variant-numeric:tabular-nums;text-shadow:0 4px 30px rgba(0,0,0,.28)}
+.hero .heroclock{order:0}.hero #date{order:1}.hero #greeting{order:2}.hero #focusline{order:3}.hero #worldclocks{order:4}.hero .herosearch{order:5}.hero .speeddial{order:6}
+.focusline{width:100%;max-width:520px;margin-top:4px}
+.focusline input{width:100%;background:transparent;border:0;border-bottom:1px solid transparent;text-align:center;color:var(--fg);font:inherit;font-size:13px;padding:5px 8px;opacity:.9}
+.focusline input::placeholder{color:var(--muted);opacity:.85}
+.focusline input:focus{outline:none;border-bottom-color:var(--accent)}
+html[data-theme="light"] #clock,html[data-theme="light"] #date,html[data-theme="light"] #greeting,html[data-theme="light"] .hero #date{text-shadow:0 2px 18px rgba(255,255,255,.5)}
+#analog{display:none;width:138px;height:138px}
+#analog .face{fill:none;stroke:rgba(248,250,252,.7);stroke-width:2}
+#analog .hand{stroke:#f8fafc;stroke-width:3;stroke-linecap:round}
+#analog .sec{stroke:var(--accent);stroke-width:1.5}
+html[data-theme="light"] #analog .face{stroke:rgba(15,23,42,.6)}
+html[data-theme="light"] #analog .hand{stroke:#0f172a}
+#worldclocks{justify-content:center;font-size:11px;order:3;opacity:.7;color:var(--fg)}
+#worldclocks b{color:var(--fg)}
+.weatherpill{position:fixed;top:20px;right:24px;z-index:31;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(15,23,42,.34);border:1px solid rgba(255,255,255,.14);color:rgba(248,250,252,.75);font-size:12px;cursor:pointer;backdrop-filter:blur(14px)}
+html[data-theme="light"] .weatherpill{background:rgba(255,255,255,.55);border-color:rgba(15,23,42,.12);color:rgba(15,23,42,.7)}
+.weatherpill b{color:inherit;font-weight:650}
+.herosearch{width:100%;max-width:520px;height:42px!important;min-height:42px!important;max-height:42px!important;margin:20px auto 6px;padding:0 4px 0 14px;background:rgba(15,23,42,.34);border:1px solid rgba(255,255,255,.18);border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.2);backdrop-filter:blur(14px);display:flex;gap:4px;align-items:center;overflow:hidden}
+html[data-theme="light"] .herosearch{background:rgba(255,255,255,.68);border-color:rgba(15,23,42,.1);box-shadow:0 6px 18px rgba(15,23,42,.08)}
+.herosearch #q{background:transparent!important;border:0!important;padding:0!important;margin:0;height:38px!important;min-height:0!important;line-height:38px;font-size:15px;color:var(--fg);flex:1}
+.herosearch #q::placeholder{color:var(--muted)}
+.herosearch #q:focus{outline:none}
+.herosearch #engine{background:transparent!important;border:0!important;color:var(--muted);font-size:13px;padding:0 2px;margin:0;height:36px!important;min-height:0!important;max-width:96px;appearance:none}
+.herosearch #searchbtn{border-radius:6px;padding:0 14px;margin:0;height:34px!important;min-height:0!important;line-height:34px;font-size:13px}
+.speeddial{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:18px;max-width:760px}
+.speedtile{display:flex;flex-direction:column;align-items:center;gap:8px;width:70px;text-decoration:none;color:var(--fg);font-size:11px;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+html[data-theme="light"] .speedtile{text-shadow:none}
+.speedtile .ico{position:relative;width:52px;height:52px;border-radius:var(--iconradius,15px);display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.32);border:1px solid rgba(255,255,255,.16);color:var(--accent);font-weight:700;font-size:20px;box-shadow:0 10px 28px rgba(0,0,0,.26);backdrop-filter:blur(14px);transition:transform .16s,border-color .16s,background .16s;overflow:hidden}
+html[data-theme="light"] .speedtile .ico{background:rgba(255,255,255,.62);border-color:rgba(15,23,42,.1);box-shadow:0 8px 22px rgba(15,23,42,.12)}
+.speedtile .ico img{position:absolute;inset:0;margin:auto;width:27px;height:27px;border-radius:7px;display:block}
+.speedtile:hover .ico{transform:translateY(-3px) scale(1.04);border-color:var(--accent);background:rgba(15,23,42,.46)}
+html[data-theme="light"] .speedtile:hover .ico{background:rgba(255,255,255,.85)}
+.speedtile span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubbar{display:flex;justify-content:center;gap:10px;align-items:center;max-width:1500px;margin:12px auto 0;padding:0 24px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.hubbar .sub{text-transform:none;letter-spacing:0}
+main#grid{padding-top:14px;max-width:var(--pagewidth,1240px)}
+main#grid .panel{box-shadow:var(--shadow)}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+*::-webkit-scrollbar-track{background:transparent}
+.herosearch #engine{color-scheme:dark}
+html[data-theme="light"] .herosearch #engine{color-scheme:light}
+select option{background:var(--panel);color:var(--fg)}
+#presets.speeddial{background:none;border:0;box-shadow:none;padding:0}
+footer{text-align:center;padding-top:6px;padding-bottom:64px}
+.topactions #settingsbtn,.topactions #palettebtn{position:fixed;bottom:20px;z-index:32;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:15px}
+.topactions #settingsbtn{left:20px}
+.topactions #palettebtn{right:20px}
+@media(max-width:650px){.topbar{padding:12px 14px}.hero{min-height:74vh;padding:78px 14px 30px}#clock{font-size:clamp(52px,16vw,84px)}.weatherpill{position:static;order:5;margin-top:4px}.speedtile{width:60px}.speedtile .ico{width:46px;height:46px}.speedtile span{max-width:60px}.topactions #settingsbtn{left:14px;bottom:14px}.topactions #palettebtn{right:14px;bottom:14px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand">HovePage</div>
+ <div class="topactions">
+  <button id="palettebtn" title="Command palette (Ctrl K)" aria-label="Command palette">&#8984;</button>
+  <button id="settingsbtn" title="Customize" aria-label="Customize">&#9881;</button>
+ </div>
+</header>
+<section class="hero">
+ <div id="greeting" class="greeting"></div>
+ <div id="focusline" class="focusline"><input id="focusinput" placeholder="What is your main focus today?" maxlength="120" autocomplete="off"></div>
+ <div class="heroclock">
+  <svg id="analog" viewBox="0 0 100 100" aria-hidden="true"><circle class="face" cx="50" cy="50" r="45"/><line id="hH" class="hand" x1="50" y1="50" x2="50" y2="26"/><line id="hM" class="hand" x1="50" y1="50" x2="50" y2="16"/><line id="hS" class="sec" x1="50" y1="50" x2="50" y2="14"/></svg>
+  <div id="clock">--:--:--</div>
+ </div>
+ <div id="date"></div>
+ <div id="worldclocks"></div>
+ <div class="searchrow herosearch">
+  <input id="q" list="recentsearches" placeholder="Search the web or jump with !bangs" autocomplete="off" spellcheck="false">
+  <datalist id="recentsearches"></datalist>
+  <select id="engine" aria-label="Search engine"></select>
+  <button id="searchbtn" class="primary">Search</button>
+ </div>
+ <div id="heroWeather" class="weatherpill">loading weather...</div>
+ <div id="presets" class="speeddial"></div>
+</section>
+<div id="tabletDivider" class="tabletdivider" title="Drag to resize, double-click to reset"></div>
+<div class="hubbar"><span>Your space</span><span class="sub">scroll for widgets</span></div>
+<main id="grid">
+ <section class="panel glass" data-w="weather"><div class="panelhead"><h2><span class="grip" draggable="true" title="Drag to reorder">&#8942;&#8942;</span>Weather <button class="mini" data-act="weather">refresh</button></h2></div><div id="weather">loading...</div><div id="air" class="sub"></div></section>
+ <section class="panel glass" data-w="bookmarks"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Bookmarks <button class="mini" data-act="bmadd">add</button></h2></div><div id="bookmarks" class="scroll"></div></section>
+ <section class="panel glass" data-w="todos"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>To-do <button class="mini" data-act="todoclear">clear done</button></h2></div><div id="todos" class="scroll"></div><div class="row"><input id="newtodo" placeholder="Add task, Enter" autocomplete="off"></div></section>
+ <section class="panel glass" data-w="notes"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Notes <button class="mini" data-act="notesprev">preview</button></h2></div><textarea id="notes" placeholder="Markdown-ish scratch pad, autosaves"></textarea><div id="notespreview" class="hidden"></div></section>
+ <section class="panel glass" data-w="countdown"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Countdown</h2></div><div id="countdown">--</div><div id="countdownsub" class="sub">set a target in Customize</div></section>
+ <section class="panel glass" data-w="pomodoro"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Focus timer</h2></div><div id="pomodoro">25:00</div><div class="row"><button id="pomostart" class="primary">Start</button><button id="pomoreset">Reset</button><span id="pomolabel" class="sub">focus</span></div></section>
+ <section class="panel glass" data-w="calendar"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Calendar <button class="mini" data-act="calprev">&lt;</button><button class="mini" data-act="calnext">&gt;</button></h2></div><div id="cal" class="cal"></div></section>
+ <section class="panel glass" data-w="hn"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Hacker News <button class="mini" data-act="hn">refresh</button></h2></div><div id="hn" class="scroll"></div></section>
+ <section class="panel glass" data-w="rss"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>RSS feed <button class="mini" data-act="rss">refresh</button></h2></div><div id="rss" class="scroll"></div></section>
+ <section class="panel glass" data-w="github"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>GitHub <button class="mini" data-act="gh">refresh</button></h2></div><div id="github" class="sub">set repo owner/name in Customize</div></section>
+ <section class="panel glass" data-w="crypto"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Crypto <button class="mini" data-act="crypto">refresh</button></h2></div><div id="crypto" class="scroll"></div></section>
+ <section class="panel glass" data-w="currency"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Currency</h2></div><div id="currency" class="sub">loading...</div></section>
+ <section class="panel glass" data-w="wiki"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Wikipedia <button class="mini" data-act="wiki">random</button></h2></div><div id="wiki" class="sub"></div></section>
+ <section class="panel glass" data-w="quote"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Quote <button class="mini" data-act="quote">new</button></h2></div><div id="quote" class="sub"></div></section>
+ <section class="panel glass" data-w="calc"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Calculator</h2></div><div class="row"><input id="calcinput" placeholder="12 * (3 + 4)" autocomplete="off"><button id="calcgo">=</button></div><div id="calcresult" class="sub"></div></section>
+ <section class="panel glass" data-w="units"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Unit convert</h2></div><div class="row"><input id="unitval" type="number" value="1"><select id="unitfrom"><option value="km">km</option><option value="mi">mi</option><option value="m">m</option><option value="ft">ft</option><option value="kg">kg</option><option value="lb">lb</option><option value="c">C</option><option value="f">F</option></select><select id="unitto"><option value="mi">mi</option><option value="km">km</option><option value="ft">ft</option><option value="m">m</option><option value="lb">lb</option><option value="kg">kg</option><option value="f">F</option><option value="c">C</option></select></div><div id="unitresult" class="sub"></div></section>
+ <section class="panel glass" data-w="earthquakes"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Earthquakes <button class="mini" data-act="eq">refresh</button></h2></div><div id="earthquakes" class="scroll"></div></section>
+ <section class="panel glass" data-w="iss"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>ISS tracker <button class="mini" data-act="iss">refresh</button></h2></div><div id="iss" class="sub">loading...</div></section>
+ <section class="panel glass" data-w="space"><div class="panelhead"><h2><span class="grip" draggable="true">&#8942;&#8942;</span>Spaceflight news <button class="mini" data-act="space">refresh</button></h2></div><div id="space" class="scroll"></div></section>
+</main>
+<footer>HovePage - local-first, zero frameworks. Ctrl+K palette, / search, everything saved in localStorage.</footer>
+<div class="modal" id="settingsmodal"><div class="modalcard">
+ <div class="modalhead"><h3>Customize</h3><button id="closecfg" aria-label="Close">x</button></div>
+ <div class="rowbtns"><button data-preset="starter">Starter</button><button data-preset="minimal">Minimal</button><button data-preset="coding">Coding</button><button data-preset="data">Data</button><button data-preset="calm">Calm</button></div>
+ <details class="section" open><summary>Appearance</summary>
+  <div class="settings-grid" style="margin-top:10px">
+   <div class="field"><label for="theme">Theme</label><select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></div>
+   <div class="field"><label for="accent">Accent</label><input type="color" id="accent"></div>
+   <div class="field"><label for="yourname">Greeting name</label><input type="text" id="yourname" placeholder="optional"></div>
+   <div class="field"><label for="cardstyle">Cards</label><select id="cardstyle"><option value="glass">Glass</option><option value="solid">Solid</option><option value="minimal">Minimal</option></select></div>
+   <div class="field"><label for="font">Font</label><select id="font"><option value="system-ui,-apple-system,'Segoe UI',sans-serif">System</option><option value="'JetBrains Mono',ui-monospace,monospace">Mono</option><option value="Georgia,serif">Serif</option><option value="'Trebuchet MS',sans-serif">Trebuchet</option></select></div>
+   <div class="field"><label for="radius">Radius <b id="radiusv"></b></label><input type="range" id="radius" min="0" max="28" step="1"></div>
+   <div class="field"><label for="density">Density</label><select id="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></div>
+   <div class="field"><label for="cols">Columns</label><select id="cols"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+   <div class="field"><label for="layoutmode">Layout mode</label><select id="layoutmode"><option value="desktop">Desktop (grid)</option><option value="tablet">Tablet (hero left, spaces scroll right)</option></select></div>
+   <div class="field"><label for="sidew">Hero panel width <b id="sidewv"></b></label><input type="range" id="sidew" min="240" max="620" step="10"></div>
+   <div class="field"><label for="divw">Split line thickness <b id="divwv"></b></label><input type="range" id="divw" min="0" max="10" step="1"></div>
+   <div class="field"><label for="divcolor">Split line color</label><input type="color" id="divcolor"></div>
+   <div class="field"><label for="divstyle">Split line style</label><select id="divstyle"><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="glow">Accent glow</option><option value="gradient">Fade gradient</option></select></div>
+   <div class="field"><label for="divlock">Lock divider</label><select id="divlock"><option value="0">Unlocked (drag to resize)</option><option value="1">Locked</option></select></div>
+   <div class="field"><label for="clockfmt">Clock</label><select id="clockfmt"><option value="24">24h digital</option><option value="12">12h digital</option><option value="analog">Analog</option></select></div>
+   <div class="field"><label for="seconds">Seconds</label><select id="seconds"><option value="1">Show</option><option value="0">Hide</option></select></div>
+   <div class="field"><label for="bgpreset">Background</label><select id="bgpreset"><option value="none">Theme gradient</option><option value="aurora">Aurora</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="neon">Neon</option><option value="paper">Paper</option><option value="custom">Custom image URL</option><option value="local">Local image</option></select></div>
+   <div class="field"><label for="bgurl">Custom image URL</label><input type="url" id="bgurl"></div>
+   <div class="field wide"><label for="bgfile">Local image file</label><div class="row"><input type="file" id="bgfile" accept="image/*"><button type="button" id="bgclear">Remove</button></div></div>
+   <div class="field"><label for="bgdim">Image dim <b id="bgdimv"></b></label><input type="range" id="bgdim" min="0" max="85" step="5"></div>
+   <div class="field"><label for="panelalpha">Card opacity <b id="panelalphav"></b></label><input type="range" id="panelalpha" min="30" max="100" step="5"></div>
+   <div class="field"><label for="panelblur">Card blur <b id="panelblurv"></b></label><input type="range" id="panelblur" min="0" max="24" step="2"></div>
+   <div class="field"><label for="searchnew">Search opens in</label><select id="searchnew"><option value="0">Same tab</option><option value="1">New tab</option></select></div>
+   <div class="field"><label for="lowgfx">Low graphics mode</label><select id="lowgfx"><option value="0">Off</option><option value="1">On (flat, no blur/shadow)</option></select></div>
+   <div class="field"><label for="clocksize">Clock size <b id="clocksizev"></b></label><input type="range" id="clocksize" min="60" max="140" step="5"></div>
+   <div class="field"><label for="iconradius">Icon corner radius <b id="iconradiusv"></b></label><input type="range" id="iconradius" min="4" max="26" step="2"></div>
+   <div class="field"><label for="pagewidth">Max page width <b id="pagewidthv"></b></label><input type="range" id="pagewidth" min="900" max="1600" step="50"></div>
+   <div class="field"><label for="placeholder">Search placeholder</label><input type="text" id="placeholder" maxlength="64"></div>
+   <div class="field"><label for="tabtitle">Tab title</label><input type="text" id="tabtitle" maxlength="80" placeholder="HovePage"></div>
+   <div class="field"><label for="faviconemoji">Tab favicon emoji</label><input type="text" id="faviconemoji" maxlength="4" placeholder="H"></div>
+   <div class="field"><label for="linknewtab">Open links in</label><select id="linknewtab"><option value="0">Same tab</option><option value="1">New tab</option></select></div>
+   <div class="field"><label for="worldzones">World clocks (comma)</label><input type="text" id="worldzones" placeholder="Asia/Manila,UTC,America/New_York"></div>
+  </div>
+ </details>
+ <details class="section"><summary>Widgets and data</summary>
+  <div class="settings-grid" style="margin-top:10px">
+   <div class="field"><label for="units">Weather units</label><select id="units"><option value="celsius">Celsius</option><option value="fahrenheit">Fahrenheit</option></select></div>
+   <div class="field"><label for="city">Weather city</label><input type="text" id="city" placeholder="Manila"></div>
+   <div class="field"><label for="enginepref">Default engine</label><select id="enginepref"></select></div>
+   <div class="field"><label for="customengine">Custom engine URL (%s)</label><input type="text" id="customengine" placeholder="https://example.com/?q=%s"></div>
+   <div class="field wide"><label for="countdowntarget">Countdown target</label><input type="datetime-local" id="countdowntarget"></div>
+   <div class="field"><label for="pomofocus">Focus minutes</label><input type="number" id="pomofocus" min="1" max="180"></div>
+   <div class="field"><label for="pomobreak">Break minutes</label><input type="number" id="pomobreak" min="1" max="60"></div>
+   <div class="field wide"><label for="rssurl">RSS feed URL</label><input type="url" id="rssurl"></div>
+   <div class="field wide"><label for="ghrepo">GitHub repo (owner/name)</label><input type="text" id="ghrepo" placeholder="Mark44928/PlusaChess"></div>
+   <div class="field wide"><label for="cryptoids">Crypto ids (comma)</label><input type="text" id="cryptoids" placeholder="bitcoin,ethereum,solana"></div>
+   <div class="field"><label for="curbase">Currency base</label><input type="text" id="curbase" maxlength="3" placeholder="USD"></div>
+   <div class="field"><label for="cursym">Currency symbols</label><input type="text" id="cursym" placeholder="EUR,GBP,JPY,PHP"></div>
+  </div>
+ </details>
+ <details class="section"><summary>Show / hide widgets</summary>
+  <div class="settings-grid" style="margin-top:10px" id="toggles"></div>
+ </details>
+ <div class="rowbtns">
+  <button id="savecfg" class="primary">Done</button>
+  <button id="exportcfg">Export JSON</button>
+  <button id="importcfg">Import JSON</button>
+  <button id="resetcfg">Reset</button>
+ </div>
+ <details class="section"><summary>Custom CSS</summary><textarea id="usercss" style="width:100%;min-height:90px;margin-top:8px;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px" placeholder="body { --accent: #f472b6; }"></textarea></details>
+ <details class="section"><summary>Bookmark JSON</summary><textarea id="bmjson" style="width:100%;min-height:80px;margin-top:8px;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px"></textarea><div class="rowbtns"><button id="bmsave">Apply bookmark JSON</button></div></details>
+</div></div>
+<div id="cm"><input id="cmpalette" placeholder="Jump to a link or run an action..." autocomplete="off"><div id="cmresults"></div></div>
+<div class="toast" id="toast"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
