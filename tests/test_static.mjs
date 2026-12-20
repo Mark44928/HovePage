@@ -29,6 +29,6 @@ assert.ok(app.includes('lowgfx'), 'low graphics mode');
 assert.ok(sw.includes('hovepage-v'), 'cache version');
 assert.ok(fs.existsSync('offline.html'), 'offline page');
 assert.ok(fs.existsSync('LICENSE'), 'license');
-assert.ok(fs.existsSync('SECURITY.md'), 'security policy');
+assert.ok(fs.existsSync('CONTRIBUTING.md'), 'contributing guide');
 
 console.log('static: OK');

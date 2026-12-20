@@ -55,7 +55,7 @@ Open `index.html` directly or `make start` for `http://localhost:8080`. `make ch
 
 ## Contributing, security, license
 
-- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · MIT [License](LICENSE)
+- [Contributing](CONTRIBUTING.md) · MIT [License](LICENSE)
 - Live at https://mark44928.github.io/HovePage/
 
 ---
