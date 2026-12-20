@@ -51,4 +51,13 @@ Extremely customizable, feature-packed homepage with a real new-tab hero: big cl
 - Escape: close palette/settings
 - Enter: run search, add task, evaluate calculator
 
-Open `index.html` directly or `make start` for `http://localhost:8080`. `make check` verifies JS syntax, manifest JSON and HTML parse.
+Open `index.html` directly or `make start` for `http://localhost:8080`. `make check` verifies JS syntax, manifest JSON, HTML parse and static invariants (CI runs the same gate).
+
+## Contributing, security, license
+
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · MIT [License](LICENSE)
+- Live at https://mark44928.github.io/HovePage/
+
+---
+
+**More projects:** [Mark44928's hub](https://mark44928.github.io/Mark44928/) — a family of mostly small tools for Termux, Linux, and the terminal; a few TUIs lean on Textual or FTXUI.

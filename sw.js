@@ -1,5 +1,5 @@
 const CACHE = 'hovepage-v3';
-const ASSETS = ['./index.html', './js/app.js', './manifest.webmanifest', './icon.svg'];
+const ASSETS = ['./index.html', './js/app.js', './manifest.webmanifest', './icon.svg', './offline.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -17,5 +17,5 @@ self.addEventListener('fetch', e => {
     const copy = resp.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy));
     return resp;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+  }).catch(() => caches.match(e.request).then(r => r || caches.match('./offline.html'))));
 });

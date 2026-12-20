@@ -1,0 +1,11 @@
+{
+  "name": "hovepage",
+  "version": "1.0.0",
+  "description": "Extremely customizable, feature-packed local-first homepage",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "check": "make check"
+  },
+  "keywords": ["homepage", "startpage", "new-tab", "pwa", "widgets", "vanilla-js"],
+  "license": "MIT"
+}
