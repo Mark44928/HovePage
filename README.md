@@ -2,6 +2,8 @@
 
 Extremely customizable, feature-packed homepage with a real new-tab hero: big clock and greeting, centered pill search, weather capsule, speed-dial shortcuts, and a scrollable glass widget hub below. Vanilla HTML/CSS/JS plus a service worker, zero frameworks, all settings in localStorage (mirrored to IndexedDB and restored from there when the browser wipes or blocks localStorage).
 
+![HovePage (live site)](docs/screenshot-web.png)
+
 ## Widgets
 
 - Weather with city geocoding, C/F units, 3-day forecast, air quality (US AQI, PM2.5, PM10) via Open-Meteo
