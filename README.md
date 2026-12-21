@@ -1,6 +1,6 @@
 # HovePage
 
-Extremely customizable, feature-packed homepage with a real new-tab hero: big clock and greeting, centered pill search, weather capsule, speed-dial shortcuts, and a scrollable glass widget hub below. Vanilla HTML/CSS/JS plus a service worker, zero frameworks, all settings in localStorage.
+Extremely customizable, feature-packed homepage with a real new-tab hero: big clock and greeting, centered pill search, weather capsule, speed-dial shortcuts, and a scrollable glass widget hub below. Vanilla HTML/CSS/JS plus a service worker, zero frameworks, all settings in localStorage (mirrored to IndexedDB and restored from there when the browser wipes or blocks localStorage).
 
 ## Widgets
 
@@ -37,7 +37,7 @@ Extremely customizable, feature-packed homepage with a real new-tab hero: big cl
 - Background presets (aurora, sunset, ocean, forest, neon, paper), custom image URL, or a local image file (compressed, stored in IndexedDB) with dim slider
 - Drag panels by their handle to reorder; layout persists
 - Per-widget show/hide toggles
-- Live settings: every control applies and persists instantly, no Save button needed
+- Live settings: every control applies and persists instantly, no Save button needed; settings mirror into IndexedDB and restore from it if localStorage comes up empty after a restart
 - Daily focus prompt in the hero (resets at 4 AM), greeting name, clock size, icon corner radius, page max width, search placeholder, tab title, emoji favicon, link open target, and a Custom CSS editor
 - Default search engine, custom `%s` engine, bangs (`!g`, `!yt`, `!w`, `!wiki`, `!ddg`, `!gh`, `!mdn`, `!hn`, `!maps`)
 - Presets: starter, minimal, coding, data, calm

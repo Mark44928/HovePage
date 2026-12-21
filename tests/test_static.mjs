@@ -21,6 +21,9 @@ for (const key of sections) {
 
 assert.ok(app.includes('localStorage'), 'settings persistence');
 assert.ok(app.includes('indexedDB'), 'local background storage');
+assert.ok(app.includes("idbSet('cfg',JSON.stringify(S))"), 'settings mirror into IndexedDB on every save');
+assert.ok(app.includes("idbGet('cfg')"), 'settings restore from IndexedDB when localStorage is empty');
+assert.ok(app.includes('browser blocks site data'), 'honest blocked-storage message');
 assert.ok(app.includes('function go('), 'search handler');
 assert.ok(app.includes('base+encoded'), 'search URL append fallback');
 assert.ok(app.includes('layoutmode'), 'tablet layout mode');

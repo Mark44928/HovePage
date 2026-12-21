@@ -17,17 +17,23 @@ const DEFAULTS={
 };
 const WNAMES={weather:'Weather',bookmarks:'Bookmarks',searchbox:'Quick links',todos:'To-do',notes:'Notes',countdown:'Countdown',pomodoro:'Focus timer',calendar:'Calendar',hn:'Hacker News',rss:'RSS feed',github:'GitHub',crypto:'Crypto',currency:'Currency',wiki:'Wikipedia',quote:'Quote',calc:'Calculator',units:'Unit convert',earthquakes:'Earthquakes',iss:'ISS tracker',space:'Spaceflight news'};
 let S={};
+function normalizeS(){
+ S.show=Object.assign({},DEFAULTS.show,S.show||{});
+ S.layout=Array.isArray(S.layout)&&S.layout.length?S.layout:DEFAULTS.layout.slice();
+ if(!Array.isArray(S.bookmarks))S.bookmarks=DEFAULTS.bookmarks.slice();
+ if(!Array.isArray(S.todos))S.todos=[];
+ if(!Array.isArray(S.engines)||!S.engines.length)S.engines=DEFAULTS.engines.slice();
+ if(!S.collapsed||typeof S.collapsed!=='object')S.collapsed={};
+ if(!Array.isArray(S.recent))S.recent=[];
+ Object.keys(WNAMES).forEach(k=>{if(!S.layout.includes(k))S.layout.push(k);if(!(k in S.show))S.show[k]=DEFAULTS.show[k]||0;});
+}
 try{S=Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem('hovepage')||'{}'));}catch(e){S=Object.assign({},DEFAULTS);}
-S.show=Object.assign({},DEFAULTS.show,S.show||{});
-S.layout=Array.isArray(S.layout)&&S.layout.length?S.layout:DEFAULTS.layout.slice();
-if(!Array.isArray(S.bookmarks))S.bookmarks=DEFAULTS.bookmarks.slice();
-if(!Array.isArray(S.todos))S.todos=[];
-if(!Array.isArray(S.engines)||!S.engines.length)S.engines=DEFAULTS.engines.slice();
-if(!S.collapsed||typeof S.collapsed!=='object')S.collapsed={};
-if(!Array.isArray(S.recent))S.recent=[];
-Object.keys(WNAMES).forEach(k=>{if(!S.layout.includes(k))S.layout.push(k);if(!(k in S.show))S.show[k]=DEFAULTS.show[k]||0;});
+normalizeS();
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem('hovepage',JSON.stringify(S));}catch(e){toast('storage full');}};
+// Settings mirror into IndexedDB on every save and restore from it when
+// localStorage comes up empty (cleaners and blocked storage wipe it alone),
+// so a restart cannot drop the whole config back to defaults.
+const save=()=>{try{localStorage.setItem('hovepage',JSON.stringify(S));}catch(e){toast(e&&e.name==='QuotaExceededError'?'storage full':'browser blocks site data — settings will not persist');}idbSet('cfg',JSON.stringify(S));};
 let toastTimer=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900);}
 let localBg='';
@@ -471,7 +477,13 @@ function bind(){
  $('cm').addEventListener('click',ev=>{if(ev.target.id==='cm')closePal();});
  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')apply();});
 }
-fillEngines();apply();renderBm();renderPresets();renderTodos();renderNotes();renderCalendar();renderQuote();renderPomo();bind();setupCollapse();setupDrag();tick();setInterval(tick,1000);setInterval(pomoTick,1000);unitConvert();weather();fetchHN();fetchRSS();fetchGH();fetchCrypto();fetchCurrency();fetchWiki();fetchEarthquakes();fetchISS();fetchSpace();
+const boot=()=>{fillEngines();apply();renderBm();renderPresets();renderTodos();renderNotes();renderCalendar();renderQuote();renderPomo();bind();setupCollapse();setupDrag();tick();setInterval(tick,1000);setInterval(pomoTick,1000);unitConvert();weather();fetchHN();fetchRSS();fetchGH();fetchCrypto();fetchCurrency();fetchWiki();fetchEarthquakes();fetchISS();fetchSpace();};
 idbGet('bg').then(v=>{if(v){localBg=v;if(S.bgpreset==='local')apply();}});
+// localStorage empty (wiped by a cleaner or blocked): restore the whole config
+// from the IndexedDB mirror BEFORE booting — a save() during boot (e.g.
+// loadFocus) would otherwise write defaults over the mirror first — then run
+// the normal boot so every widget renders the restored config.
+if(!localStorage.getItem('hovepage'))idbGet('cfg').then(v=>{try{if(v){S=Object.assign({},DEFAULTS,JSON.parse(v));normalizeS();save();fillCfg();toast('settings restored from backup');}}catch(e){}boot();});
+else boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

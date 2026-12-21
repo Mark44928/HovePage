@@ -1,4 +1,4 @@
-const CACHE = 'hovepage-v3';
+const CACHE = 'hovepage-v4';
 const ASSETS = ['./index.html', './js/app.js', './manifest.webmanifest', './icon.svg', './offline.html'];
 
 self.addEventListener('install', e => {

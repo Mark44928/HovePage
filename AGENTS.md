@@ -2,7 +2,8 @@
 
 HovePage is a local-first, zero-framework homepage: static `index.html` plus
 `js/app.js`, `manifest.webmanifest` and `sw.js`. Settings, bookmarks, notes and
-todos live in localStorage. Widgets fetch public no-key APIs (Open-Meteo,
+todos live in localStorage and mirror to IndexedDB (restored from there when
+localStorage comes up empty, so a restart cannot reset the config). Widgets fetch public no-key APIs (Open-Meteo,
 Algolia HN, rss2json, GitHub, CoinGecko, Frankfurter, Wikipedia) and must keep
 offline/error fallbacks.
 
