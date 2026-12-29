@@ -2,7 +2,7 @@
 
 > **Discontinued.** This project is archived and no longer maintained.
 
-Extremely customizable, feature-packed homepage with a real new-tab hero: big clock and greeting, centered pill search, weather capsule, speed-dial shortcuts, and a scrollable glass widget hub below. Vanilla HTML/CSS/JS plus a service worker, zero frameworks, all settings in localStorage (mirrored to IndexedDB and restored from there when the browser wipes or blocks localStorage).
+A homepage meant to be your new tab: big clock and greeting, a centered search pill, a weather capsule, speed-dial shortcuts, and a scrollable hub of glass widgets underneath. It is plain HTML/CSS/JS with a service worker and no frameworks. Settings live in localStorage and mirror to IndexedDB, so a browser that wipes or blocks localStorage gets them back on the next load.
 
 ![HovePage (live site)](docs/screenshot-web.png)
 
@@ -41,7 +41,7 @@ Extremely customizable, feature-packed homepage with a real new-tab hero: big cl
 - Background presets (aurora, sunset, ocean, forest, neon, paper), custom image URL, or a local image file (compressed, stored in IndexedDB) with dim slider
 - Drag panels by their handle to reorder; layout persists
 - Per-widget show/hide toggles
-- Live settings: every control applies and persists instantly, no Save button needed; settings mirror into IndexedDB and restore from it if localStorage comes up empty after a restart
+- Live settings: every control applies and persists as you touch it, with no Save button
 - Daily focus prompt in the hero (resets at 4 AM), greeting name, clock size, icon corner radius, page max width, search placeholder, tab title, emoji favicon, link open target, and a Custom CSS editor
 - Default search engine, custom `%s` engine, bangs (`!g`, `!yt`, `!w`, `!wiki`, `!ddg`, `!gh`, `!mdn`, `!hn`, `!maps`)
 - Presets: starter, minimal, coding, data, calm
@@ -64,4 +64,4 @@ Open `index.html` directly or `make start` for `http://localhost:8080`. `make ch
 
 ---
 
-**More projects:** [Mark44928's hub](https://mark44928.github.io/Mark44928/) — a family of mostly small tools for Termux, Linux, and the terminal; a few TUIs lean on Textual or FTXUI.
+**More projects:** [Mark44928's hub](https://mark44928.github.io/Mark44928/), a family of mostly small tools for Termux, Linux, and the terminal. A few of the TUIs lean on Textual or FTXUI.

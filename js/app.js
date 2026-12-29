@@ -33,7 +33,7 @@ const $=id=>document.getElementById(id);
 // Settings mirror into IndexedDB on every save and restore from it when
 // localStorage comes up empty (cleaners and blocked storage wipe it alone),
 // so a restart cannot drop the whole config back to defaults.
-const save=()=>{try{localStorage.setItem('hovepage',JSON.stringify(S));}catch(e){toast(e&&e.name==='QuotaExceededError'?'storage full':'browser blocks site data — settings will not persist');}idbSet('cfg',JSON.stringify(S));};
+const save=()=>{try{localStorage.setItem('hovepage',JSON.stringify(S));}catch(e){toast(e&&e.name==='QuotaExceededError'?'storage full':'browser blocks site data - settings will not persist');}idbSet('cfg',JSON.stringify(S));};
 let toastTimer=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900);}
 let localBg='';
