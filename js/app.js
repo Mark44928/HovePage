@@ -167,7 +167,7 @@ function renderRecent(){
  (S.recent||[]).forEach(q=>{const o=document.createElement('option');o.value=q;dl.appendChild(o);});
 }
 function openUrl(url,newTab){
- if(newTab){const w=window.open(url,'_blank');if(w){w.opener=null;return;}}
+ if(newTab){const w=window.open(url,'_blank');if(w)w.opener=null;return;}
  window.location.assign(url);
 }
 function go(){
@@ -483,7 +483,8 @@ idbGet('bg').then(v=>{if(v){localBg=v;if(S.bgpreset==='local')apply();}});
 // from the IndexedDB mirror BEFORE booting — a save() during boot (e.g.
 // loadFocus) would otherwise write defaults over the mirror first — then run
 // the normal boot so every widget renders the restored config.
-if(!localStorage.getItem('hovepage'))idbGet('cfg').then(v=>{try{if(v){S=Object.assign({},DEFAULTS,JSON.parse(v));normalizeS();save();fillCfg();toast('settings restored from backup');}}catch(e){}boot();});
+let _storedCfg=null;try{_storedCfg=localStorage.getItem('hovepage');}catch(e){}
+if(!_storedCfg)idbGet('cfg').then(v=>{try{if(v){S=Object.assign({},DEFAULTS,JSON.parse(v));normalizeS();save();fillCfg();toast('settings restored from backup');}}catch(e){}boot();});
 else boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
