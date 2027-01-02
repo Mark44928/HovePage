@@ -20,9 +20,9 @@ let S={};
 function normalizeS(){
  S.show=Object.assign({},DEFAULTS.show,S.show||{});
  S.layout=Array.isArray(S.layout)&&S.layout.length?S.layout:DEFAULTS.layout.slice();
- if(!Array.isArray(S.bookmarks))S.bookmarks=DEFAULTS.bookmarks.slice();
+ if(!Array.isArray(S.bookmarks))S.bookmarks=DEFAULTS.bookmarks.map(b=>({name:b.name,url:b.url}));
  if(!Array.isArray(S.todos))S.todos=[];
- if(!Array.isArray(S.engines)||!S.engines.length)S.engines=DEFAULTS.engines.slice();
+ if(!Array.isArray(S.engines)||!S.engines.length)S.engines=DEFAULTS.engines.map(e=>({name:e.name,url:e.url}));
  if(!S.collapsed||typeof S.collapsed!=='object')S.collapsed={};
  if(!Array.isArray(S.recent))S.recent=[];
  Object.keys(WNAMES).forEach(k=>{if(!S.layout.includes(k))S.layout.push(k);if(!(k in S.show))S.show[k]=DEFAULTS.show[k]||0;});
@@ -375,7 +375,7 @@ function collectCfg(){
 function openCfg(){fillCfg();$('settingsmodal').classList.add('open');}
 function closeCfg(){$('settingsmodal').classList.remove('open');}
 function exportCfg(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hovepage.json';a.click();URL.revokeObjectURL(a.href);toast('exported hovepage.json');}
-function importCfg(){const inp=document.createElement('input');inp.type='file';inp.accept='application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);S=Object.assign({},DEFAULTS,j);S.show=Object.assign({},DEFAULTS.show,S.show||{});S.collapsed=S.collapsed||{};S.recent=Array.isArray(S.recent)?S.recent:[];if(!Array.isArray(S.layout)||!S.layout.length)S.layout=DEFAULTS.layout.slice();if(!Array.isArray(S.engines)||!S.engines.length)S.engines=DEFAULTS.engines.slice();save();apply();fillCfg();renderBm();renderTodoList();renderNotes();weather();fetchHN();fetchRSS();fetchGH();fetchCrypto();fetchCurrency();fetchWiki();fetchEarthquakes();fetchISS();fetchSpace();toast('imported');}catch(e){toast('invalid JSON');}};rd.readAsText(f);};inp.click();}
+function importCfg(){const inp=document.createElement('input');inp.type='file';inp.accept='application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);S=Object.assign({},DEFAULTS,j);normalizeS();save();apply();fillCfg();renderBm();renderTodoList();renderNotes();weather();fetchHN();fetchRSS();fetchGH();fetchCrypto();fetchCurrency();fetchWiki();fetchEarthquakes();fetchISS();fetchSpace();toast('imported');}catch(e){toast('invalid JSON');}};rd.readAsText(f);};inp.click();}
 function renderTodoList(){renderTodos();}
 function resetAll(){if(!confirm('Reset HovePage settings, bookmarks, notes and todos?'))return;S=Object.assign({},DEFAULTS,{bookmarks:DEFAULTS.bookmarks.slice(),todos:[],notes:'',show:Object.assign({},DEFAULTS.show),layout:DEFAULTS.layout.slice(),engines:DEFAULTS.engines.slice(),collapsed:{},recent:[]});save();apply();fillCfg();renderBm();renderTodos();renderNotes();weather();fetchHN();fetchRSS();fetchGH();fetchCrypto();fetchCurrency();fetchWiki();fetchEarthquakes();fetchISS();fetchSpace();toast('reset');}
 function applyPreset(name){
